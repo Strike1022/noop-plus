@@ -1,4 +1,5 @@
 # Fast CI for the NOOP Plus package only (the upstream matrix in swift-packages.yml tests everything).
+# Linux job runs on every push (macOS hosted runners are scarce); the macOS job is manual.
 name: Plus CI
 
 on:
@@ -10,7 +11,17 @@ on:
   workflow_dispatch:
 
 jobs:
-  test:
+  test-linux:
+    runs-on: ubuntu-latest
+    container: swift:6.0-jammy
+    steps:
+      - uses: actions/checkout@v5
+      - name: Test StrandPlus
+        run: swift test
+        working-directory: Packages/StrandPlus
+
+  test-macos:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v5
