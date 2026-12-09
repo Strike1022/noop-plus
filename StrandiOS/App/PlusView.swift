@@ -105,13 +105,13 @@ struct PlusView: View {
         guard let s = sessions.max(by: { $0.startTs < $1.startTs }), let end = s.endTs,
               let sets = try? await store.liftSets(sessionId: s.id), !sets.isEmpty else { return [] }
         let hr = await repo.hrSamples(from: s.startTs - 60, to: end + 130, limit: 30_000)
-        let per = LiftHeartRate.perSet(sets, hr: hr)
+        let per = PlusLiftHeartRate.perSet(sets, hr: hr)
         let peaks = per.compactMap { $0.peakBPM }
         let drops = per.compactMap { $0.restDrop }
         var out = ["\(Self.dateText(s.startTs)) · \(sets.count) séries"]
         if let m = peaks.max() { out.append("Pico de BPM em uma série: \(m)") }
         if !drops.isEmpty { out.append("Queda média do BPM no descanso: \(drops.reduce(0, +) / drops.count) bpm") }
-        if let d = LiftHeartRate.sessionDensityKgPerMin(sets) { out.append("Densidade: \(Int(d.rounded())) kg/min") }
+        if let d = PlusLiftHeartRate.sessionDensityKgPerMin(sets) { out.append("Densidade: \(Int(d.rounded())) kg/min") }
         return out
     }
 

@@ -12,7 +12,7 @@ public struct SetHeartRate: Equatable, Sendable {
 }
 
 /// Heart rate per logged set. Needs the set's own timestamps; sets without them give nil, never 0.
-public enum LiftHeartRate {
+public enum PlusLiftHeartRate {
     static let validBPM = 30...250
 
     public static func perSet(_ sets: [LiftSetRow], hr: [HRSample]) -> [SetHeartRate] {

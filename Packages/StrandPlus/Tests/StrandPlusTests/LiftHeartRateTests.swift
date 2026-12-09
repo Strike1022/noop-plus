@@ -19,7 +19,7 @@ final class LiftHeartRateTests: XCTestCase {
 
     func testPeakAndMeanDuringSet() {
         let hr = ramp(from: 110, to: 150, start: t0, seconds: 60)
-        let r = LiftHeartRate.perSet([set("a", start: t0, end: t0 + 59)], hr: hr)
+        let r = PlusLiftHeartRate.perSet([set("a", start: t0, end: t0 + 59)], hr: hr)
         XCTAssertEqual(r[0].peakBPM, 150)
         XCTAssertNotNil(r[0].meanBPM)
     }
@@ -27,17 +27,17 @@ final class LiftHeartRateTests: XCTestCase {
     func testRestDrop() {
         var hr = ramp(from: 110, to: 150, start: t0, seconds: 60)
         hr += (0..<90).map { HRSample(ts: t0 + 60 + $0, bpm: 120) }
-        let r = LiftHeartRate.perSet([set("a", start: t0, end: t0 + 59, rest: 90)], hr: hr)
+        let r = PlusLiftHeartRate.perSet([set("a", start: t0, end: t0 + 59, rest: 90)], hr: hr)
         XCTAssertEqual(r[0].restDrop, 30)
     }
 
     func testMissingTimestampsGiveNil() {
-        let r = LiftHeartRate.perSet([set("a", start: nil, end: nil)], hr: ramp(from: 110, to: 150, start: t0, seconds: 60))
+        let r = PlusLiftHeartRate.perSet([set("a", start: nil, end: nil)], hr: ramp(from: 110, to: 150, start: t0, seconds: 60))
         XCTAssertEqual(r[0], SetHeartRate(setId: "a", peakBPM: nil, meanBPM: nil, restDrop: nil))
     }
 
     func testNoSamplesGiveNil() {
-        let r = LiftHeartRate.perSet([set("a", start: t0, end: t0 + 60)], hr: [])
+        let r = PlusLiftHeartRate.perSet([set("a", start: t0, end: t0 + 60)], hr: [])
         XCTAssertNil(r[0].peakBPM)
     }
 
@@ -46,10 +46,10 @@ final class LiftHeartRateTests: XCTestCase {
                     set("a", start: t0 + 300, end: t0 + 360, kg: 100, reps: 5),
                     set("b", start: t0 + 480, end: t0 + 540, kg: 100, reps: 5)]
         // volume 1000 kg over (540 - 300) s = 4 min
-        XCTAssertEqual(LiftHeartRate.sessionDensityKgPerMin(sets)!, 250, accuracy: 0.001)
+        XCTAssertEqual(PlusLiftHeartRate.sessionDensityKgPerMin(sets)!, 250, accuracy: 0.001)
     }
 
     func testDensityNilWithoutTimes() {
-        XCTAssertNil(LiftHeartRate.sessionDensityKgPerMin([set("a", start: nil, end: nil)]))
+        XCTAssertNil(PlusLiftHeartRate.sessionDensityKgPerMin([set("a", start: nil, end: nil)]))
     }
 }
