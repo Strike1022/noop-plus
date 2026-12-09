@@ -1,0 +1,19 @@
+# Fast CI for the NOOP Plus package only (the upstream matrix in swift-packages.yml tests everything).
+name: Plus CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Packages/StrandPlus/**'
+      - '.github/workflows/plus-ci.yml'
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Test StrandPlus
+        run: swift test
+        working-directory: Packages/StrandPlus
