@@ -161,6 +161,7 @@ jobs:
           fi
 
   android:
+    if: false   # fork builds the iOS ipa only
     needs: bump
     runs-on: ubuntu-latest
     # Uploads the built APK to the release created by the `bump` job.
@@ -194,6 +195,7 @@ jobs:
             --repo "$GITHUB_REPOSITORY" --clobber
 
   macos:
+    if: false   # fork builds the iOS ipa only
     needs: bump
     runs-on: macos-15
     timeout-minutes: 40
