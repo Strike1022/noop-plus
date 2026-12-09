@@ -16,10 +16,21 @@ jobs:
     container: swift:6.0-jammy
     steps:
       - uses: actions/checkout@v5
-      - name: SQLite headers (GRDB)
-        run: apt-get update && apt-get install -y libsqlite3-dev
+      # GRDB needs SQLite's snapshot API, which distro builds omit; recipe from docs/BUILD.md.
+      - name: Build snapshot-enabled SQLite
+        run: |
+          apt-get update && apt-get install -y curl unzip build-essential
+          D=/opt/sqlite-snapshot; mkdir -p $D
+          curl -fsSLo $D/sqlite.zip https://sqlite.org/2026/sqlite-amalgamation-3530400.zip
+          unzip -p $D/sqlite.zip sqlite-amalgamation-3530400/sqlite3.c > $D/sqlite3.c
+          unzip -p $D/sqlite.zip sqlite-amalgamation-3530400/sqlite3.h > $D/sqlite3.h
+          echo "b1dd5d74ec7f29055a6684fa06fb3c2f6821c87dd38f9a458dfd2e8a1db28189  $D/sqlite3.c" | sha256sum --check
+          cc -shared -fPIC -DSQLITE_ENABLE_SNAPSHOT=1 $D/sqlite3.c -o $D/libsqlite3.so.0
+          ln -s libsqlite3.so.0 $D/libsqlite3.so
       - name: Test StrandPlus
-        run: swift test
+        run: |
+          D=/opt/sqlite-snapshot
+          LD_LIBRARY_PATH="$D${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" swift test -Xcc -I"$D" -Xlinker -L"$D"
         working-directory: Packages/StrandPlus
 
   test-macos:
