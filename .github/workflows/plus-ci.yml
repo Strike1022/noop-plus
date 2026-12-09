@@ -10,18 +10,25 @@ on:
       - '.github/workflows/plus-ci.yml'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   test-linux:
     runs-on: ubuntu-latest
     container: swift:6.0-jammy
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       # GRDB needs SQLite's snapshot API, which distro builds omit; recipe from docs/BUILD.md.
       - name: Build snapshot-enabled SQLite
         run: |
           apt-get update && apt-get install -y curl unzip build-essential
           D=/opt/sqlite-snapshot; mkdir -p $D
           curl -fsSLo $D/sqlite.zip https://sqlite.org/2026/sqlite-amalgamation-3530400.zip
+          # Whole-archive pin first, so sqlite3.h is covered too (sqlite3.c keeps its own pin below).
+          echo "1e71ddf93849c6a6ecf58b827c0692073d2dd7ee40196158068f7b29f422e87d  $D/sqlite.zip" | sha256sum --check
           unzip -p $D/sqlite.zip sqlite-amalgamation-3530400/sqlite3.c > $D/sqlite3.c
           unzip -p $D/sqlite.zip sqlite-amalgamation-3530400/sqlite3.h > $D/sqlite3.h
           echo "b1dd5d74ec7f29055a6684fa06fb3c2f6821c87dd38f9a458dfd2e8a1db28189  $D/sqlite3.c" | sha256sum --check
@@ -38,6 +45,8 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - name: Test StrandPlus
         run: swift test
         working-directory: Packages/StrandPlus
